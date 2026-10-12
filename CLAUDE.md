@@ -46,7 +46,10 @@ uv run pyright
 npm install
 npm run dev                         # http://localhost:3000
 npm run lint && npx tsc --noEmit
+npm run build                       # run before opening a PR: Cache Components prerender errors only show here
 ```
+
+Deployment: two Vercel projects (Root Directory `frontend` and `backend`). See `docs/deployment.md`.
 
 ## Conventions
 
