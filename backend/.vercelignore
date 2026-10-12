@@ -1,0 +1,9 @@
+# Files never uploaded by `vercel deploy` (Git deploys already skip git-ignored files)
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+tests/
