@@ -17,6 +17,8 @@ def create_mongo_client(settings: Settings) -> AsyncMongoClient[MongoDocument]:
         settings.mongodb_uri.get_secret_value(),
         serverSelectionTimeoutMS=settings.mongodb_timeout_ms,
         appname="lsym-backend",
+        # Return datetimes as timezone-aware UTC instead of naive values.
+        tz_aware=True,
     )
 
 
