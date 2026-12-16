@@ -1,8 +1,17 @@
 "use client";
 
-import { CircleCheck, History, LoaderCircle, ShieldCheck, Sparkles, TriangleAlert } from "lucide-react";
+import {
+  CircleCheck,
+  History,
+  LoaderCircle,
+  Rocket,
+  ShieldCheck,
+  Sparkles,
+  TriangleAlert,
+} from "lucide-react";
 import { useEffect, useState } from "react";
 
+import { ScanUsage } from "@/components/billing/ScanUsage";
 import { ExpenseForm } from "@/components/expenses/ExpenseForm";
 import { SlipDropzone } from "@/components/scan/SlipDropzone";
 import { Button } from "@/components/ui/Button";
@@ -11,11 +20,11 @@ import { Card, ErrorNote } from "@/components/ui/Card";
 import { ApiError } from "@/lib/api";
 import { formatBaht } from "@/lib/format";
 import { ImageError, prepareSlipImage } from "@/lib/image";
-import { useApi } from "@/lib/useApi";
+import { useApi, useApiQuery } from "@/lib/useApi";
 import type { Expense, SlipScanResult } from "@/types/api";
 
 type State =
-  | { step: "pick"; error?: string }
+  | { step: "pick"; error?: string; limitReached?: boolean }
   | { step: "scanning"; preview: string }
   | { step: "review"; preview: string | null; scan: SlipScanResult | null; error?: string }
   | { step: "saved"; expense: Expense };
@@ -23,6 +32,7 @@ type State =
 export function SlipScanner() {
   const api = useApi();
   const [state, setState] = useState<State>({ step: "pick" });
+  const usage = useApiQuery("usage", (api, signal) => api.getUsage(signal));
 
   // Free the preview's object URL when it is no longer shown.
   const preview = "preview" in state ? state.preview : null;
@@ -46,10 +56,17 @@ export function SlipScanner() {
       const result = await api.scanSlip(image, "slip.jpg");
       setState({ step: "review", preview: url, scan: result });
     } catch (err) {
+      // 402: the free plan's monthly scans are used up.
+      if (err instanceof ApiError && err.status === 402) {
+        setState({ step: "pick", error: err.message, limitReached: true });
+        return;
+      }
       const message =
         err instanceof ApiError ? err.message : "Could not reach the server. Check your connection.";
       // Let the user type the expense in by hand instead of starting over.
       setState({ step: "review", preview: url, scan: null, error: message });
+    } finally {
+      usage.reload();
     }
   }
 
@@ -76,8 +93,21 @@ export function SlipScanner() {
   if (state.step === "pick") {
     return (
       <div className="space-y-4">
-        {state.error && <ErrorNote message={state.error} />}
-        <SlipDropzone onFile={scan} />
+        {usage.data && <ScanUsage usage={usage.data} compact />}
+        {state.limitReached ? (
+          <Card>
+            <div className="flex flex-col items-center gap-3 py-6 text-center">
+              <Rocket className="h-10 w-10 text-brand-600" aria-hidden />
+              <p className="max-w-md text-sm text-muted">{state.error}</p>
+              <ButtonLink href="/billing">See Pro</ButtonLink>
+            </div>
+          </Card>
+        ) : (
+          <>
+            {state.error && <ErrorNote message={state.error} />}
+            <SlipDropzone onFile={scan} />
+          </>
+        )}
         <p className="flex items-center justify-center gap-2 text-xs text-muted">
           <ShieldCheck className="h-4 w-4" aria-hidden />
           Your slip image is read once and never stored. Account numbers are never saved.
