@@ -86,6 +86,9 @@ class FakeExpenseRepository:
             days[day] = days.get(day, 0) + e.amount_satang
         return [DailyTotal(date=d, total_satang=t) for d, t in sorted(days.items())]
 
+    async def has_reference(self, user_id: str, reference: str) -> bool:
+        return any(e.reference == reference for e in self._owned(user_id))
+
     async def latest_category_for_merchant(self, user_id: str, merchant: str) -> str | None:
         matches = [e for e in self._owned(user_id) if e.merchant == merchant]
         matches.sort(key=lambda e: e.occurred_at, reverse=True)

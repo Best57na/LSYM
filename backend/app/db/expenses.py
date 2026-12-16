@@ -154,6 +154,14 @@ class ExpenseRepository:
             DailyTotal(date=row["_id"], total_satang=row["total_satang"]) async for row in cursor
         ]
 
+    async def has_reference(self, user_id: str, reference: str) -> bool:
+        return (
+            await self.collection.count_documents(
+                {"user_id": user_id, "reference": reference}, limit=1
+            )
+            > 0
+        )
+
     async def latest_category_for_merchant(self, user_id: str, merchant: str) -> str | None:
         """The category this user last chose (or kept) for this merchant, if any."""
         doc = await self.collection.find_one(
