@@ -15,7 +15,7 @@ type Plan = {
   featured?: boolean;
 };
 
-// Placeholder plans for the portfolio demo; there is no billing yet.
+// Free and Pro match Clerk Billing (checkout lives at /billing). Business is contact-only.
 const plans: Plan[] = [
   {
     name: "Free",
@@ -38,7 +38,7 @@ const plans: Plan[] = [
       "CSV export",
       "Priority AI processing",
     ],
-    cta: { label: "Choose Pro", href: "/sign-up?plan=pro" },
+    cta: { label: "Choose Pro", href: "/billing" },
     featured: true,
   },
   {
