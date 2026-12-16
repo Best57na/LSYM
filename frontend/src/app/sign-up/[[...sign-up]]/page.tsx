@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 
-import { AuthShell } from "@/components/auth/AuthShell";
-import { SignUpForm } from "@/components/auth/SignUpForm";
+import { SignUpRoutes } from "@/components/auth/SignUpRoutes";
 
 export const metadata: Metadata = {
   title: "Create your account | LSYM",
@@ -9,8 +9,10 @@ export const metadata: Metadata = {
 
 export default function SignUpPage() {
   return (
-    <AuthShell>
-      <SignUpForm />
-    </AuthShell>
+    // SignUpRoutes reads the URL (usePathname), which with Cache Components must stream
+    // inside Suspense so the rest of the page can be prerendered.
+    <Suspense>
+      <SignUpRoutes />
+    </Suspense>
   );
 }
