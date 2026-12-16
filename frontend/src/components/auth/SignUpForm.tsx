@@ -17,7 +17,7 @@ import {
   type SignUpValues,
 } from "@/lib/signUpValidation";
 
-const AFTER_SIGN_UP_URL = "/";
+const AFTER_SIGN_UP_URL = "/dashboard";
 
 export function SignUpForm() {
   const { signUp } = useSignUp();

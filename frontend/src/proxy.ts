@@ -1,6 +1,12 @@
-import { clerkMiddleware } from "@clerk/nextjs/server";
+import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
 
-export default clerkMiddleware();
+// App pages need a signed-in user. The backend still verifies every API call itself;
+// this only saves a round trip by redirecting signed-out visitors to /sign-in early.
+const isAppRoute = createRouteMatcher(["/dashboard(.*)", "/expenses(.*)", "/scan(.*)"]);
+
+export default clerkMiddleware(async (auth, req) => {
+  if (isAppRoute(req)) await auth.protect();
+});
 
 export const config = {
   matcher: [
