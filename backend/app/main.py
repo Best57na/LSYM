@@ -7,7 +7,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from pymongo.errors import PyMongoError
 
-from app.api.routes import categories, expenses, health, me
+from app.api.routes import categories, expenses, health, me, slips
 from app.core.config import get_settings
 from app.db.expenses import ensure_indexes
 from app.db.mongo import create_mongo_client
@@ -55,6 +55,7 @@ def create_app() -> FastAPI:
     app.include_router(me.router)
     app.include_router(categories.router)
     app.include_router(expenses.router)
+    app.include_router(slips.router)
     return app
 
 
