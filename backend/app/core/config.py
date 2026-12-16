@@ -26,6 +26,14 @@ class Settings(BaseSettings):
     # CORS_ORIGIN_REGEX=https://lsym-frontend(-[a-z0-9-]+)?\.vercel\.app
     cors_origin_regex: str | None = None
 
+    # Clerk: the JWKS URL is https://<your-frontend-api>/.well-known/jwks.json
+    # (Clerk Dashboard > API keys > Show JWT public key > JWKS URL).
+    clerk_jwks_url: str | None = None
+    # Optional: the token issuer, i.e. https://<your-frontend-api>. Checked when set.
+    clerk_issuer: str | None = None
+    # Origins allowed in the token's `azp` claim. CORS_ORIGIN_REGEX matches are allowed too.
+    clerk_authorized_parties: list[str] = ["http://localhost:3000"]
+
 
 @lru_cache
 def get_settings() -> Settings:
