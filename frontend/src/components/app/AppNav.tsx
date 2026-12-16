@@ -1,7 +1,7 @@
 "use client";
 
 import { UserButton } from "@clerk/nextjs";
-import { LayoutDashboard, ListOrdered, ScanLine } from "lucide-react";
+import { Crown, LayoutDashboard, ListOrdered, ScanLine } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -11,6 +11,7 @@ export const APP_LINKS = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/expenses", label: "Expenses", icon: ListOrdered },
   { href: "/scan", label: "Scan slip", icon: ScanLine },
+  { href: "/billing", label: "Plan", icon: Crown },
 ] as const;
 
 /** Top bar on desktop, bottom tab bar on mobile. */
@@ -45,7 +46,7 @@ export function AppNav() {
         aria-label="App"
         className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white/95 backdrop-blur md:hidden"
       >
-        <ul className="grid grid-cols-3">
+        <ul className="grid grid-cols-4">
           {APP_LINKS.map(({ href, label, icon: Icon }) => (
             <li key={href}>
               <Link

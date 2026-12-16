@@ -6,6 +6,7 @@ import type {
   ExpenseUpdate,
   HealthResponse,
   SlipScanResult,
+  UsageResponse,
 } from "@/types/api";
 import type { CategoryId } from "@/types/api";
 
@@ -104,6 +105,9 @@ export function createApiClient(getToken: () => Promise<string | null>) {
     },
     deleteExpense(id: string) {
       return authed<void>(`/expenses/${id}`, { method: "DELETE" });
+    },
+    getUsage(signal?: AbortSignal) {
+      return authed<UsageResponse>("/usage", { signal });
     },
     scanSlip(image: Blob, filename: string) {
       const form = new FormData();
