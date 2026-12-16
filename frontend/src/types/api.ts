@@ -104,3 +104,15 @@ export type SlipScanResult = {
   category_source: CategorySource;
   duplicate: boolean;
 };
+
+// usage.py
+export type Plan = "free" | "pro";
+
+export type UsageResponse = {
+  plan: Plan;
+  /** Bangkok calendar month, YYYY-MM */
+  month: string;
+  scans_used: number;
+  /** Scans allowed this month; null means no limit (Pro) */
+  scans_limit: number | null;
+};

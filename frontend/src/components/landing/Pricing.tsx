@@ -15,12 +15,12 @@ type Plan = {
   featured?: boolean;
 };
 
-// Placeholder plans for the portfolio demo; there is no billing yet.
+// Free and Pro match Clerk Billing (checkout lives at /billing). Business is contact-only.
 const plans: Plan[] = [
   {
     name: "Free",
     icon: Sprout,
-    price: "฿0",
+    price: "$0",
     period: "/ month",
     description: "For trying it out on your own spending.",
     features: ["30 slip scans per month", "Unlimited manual expenses", "Monthly summary"],
@@ -29,7 +29,7 @@ const plans: Plan[] = [
   {
     name: "Pro",
     icon: Rocket,
-    price: "฿79",
+    price: "$2.50",
     period: "/ month",
     description: "For people who pay everything by PromptPay.",
     features: [
@@ -38,7 +38,7 @@ const plans: Plan[] = [
       "CSV export",
       "Priority AI processing",
     ],
-    cta: { label: "Choose Pro", href: "/sign-up?plan=pro" },
+    cta: { label: "Choose Pro", href: "/billing" },
     featured: true,
   },
   {

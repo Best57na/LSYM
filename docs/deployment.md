@@ -41,6 +41,8 @@ Use the project names above. The CORS regex below assumes the frontend is called
    | `CLERK_ISSUER`      | Optional: `https://<name>.clerk.accounts.dev`                  |
    | `CLERK_AUTHORIZED_PARTIES` | `["https://lsym-frontend.vercel.app"]` (preview URLs matching `CORS_ORIGIN_REGEX` are allowed too) |
    | `ANTHROPIC_API_KEY` | `sk-ant-...`                                                  |
+   | `PRO_PLAN_SLUG`     | Optional: slug of the paid plan in Clerk Billing (default `pro`) |
+   | `FREE_SCAN_LIMIT`   | Optional: free slip scans per month (default `30`)            |
 
 4. Deploy, then open `https://<backend-domain>/health`. You should see
    `{"status":"ok","database":"ok"}`. If `database` says `unreachable`, check the Atlas network

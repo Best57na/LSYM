@@ -20,6 +20,8 @@ amount, date, bank and recipient and suggests a category, and you confirm before
   transaction reference as a validated Pydantic model. You review and edit before saving.
 - **Auto categorization**: Claude suggests one of 9 categories; if you have paid the same merchant
   before, your own past choice wins. Duplicate slips are caught by their transaction reference.
+- **Plans**: Free has 30 slip scans a month; Pro (Clerk Billing) has no limit. Checkout runs in
+  Clerk's pricing table, and the API reads the plan from the session token.
 - **Dashboard**: monthly total vs last month, daily average, spending by day and by category.
 - **Expenses**: filter by month and category, add by hand, edit, delete.
 

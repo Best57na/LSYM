@@ -6,6 +6,7 @@ from itertools import count
 from app.core.timezone import bangkok_date
 from app.db.expenses import DuplicateExpenseError
 from app.schemas.expense import CategoryTotal, DailyTotal, Expense, ExpenseCreate, ExpenseUpdate
+from app.schemas.slip import SlipExtraction
 
 
 class FakeExpenseRepository:
@@ -93,3 +94,35 @@ class FakeExpenseRepository:
         matches = [e for e in self._owned(user_id) if e.merchant == merchant]
         matches.sort(key=lambda e: e.occurred_at, reverse=True)
         return matches[0].category if matches else None
+
+
+class FakeScanUsageRepository:
+    def __init__(self) -> None:
+        self.counts: dict[tuple[str, str], int] = {}  # (user_id, month) -> scans
+
+    async def count(self, user_id: str, month: str) -> int:
+        return self.counts.get((user_id, month), 0)
+
+    async def try_reserve(self, user_id: str, month: str, limit: int | None) -> bool:
+        used = self.counts.get((user_id, month), 0)
+        if limit is not None and used >= limit:
+            return False
+        self.counts[(user_id, month)] = used + 1
+        return True
+
+    async def release(self, user_id: str, month: str) -> None:
+        used = self.counts.get((user_id, month), 0)
+        if used > 0:
+            self.counts[(user_id, month)] = used - 1
+
+
+class FakeExtractor:
+    def __init__(self, result: SlipExtraction | Exception) -> None:
+        self.result = result
+        self.calls = 0
+
+    async def extract(self, image: bytes, media_type: str) -> SlipExtraction:
+        self.calls += 1
+        if isinstance(self.result, Exception):
+            raise self.result
+        return self.result
