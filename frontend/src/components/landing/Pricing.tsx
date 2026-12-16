@@ -32,12 +32,7 @@ const plans: Plan[] = [
     price: "$2.50",
     period: "/ month",
     description: "For people who pay everything by PromptPay.",
-    features: [
-      "Unlimited slip scans",
-      "Custom categories",
-      "CSV export",
-      "Priority AI processing",
-    ],
+    features: ["Unlimited slip scans", "Unlimited manual expenses", "Monthly summary"],
     cta: { label: "Choose Pro", href: "/billing" },
     featured: true,
   },
