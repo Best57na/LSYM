@@ -19,8 +19,10 @@ Use the project names above. The CORS regex below assumes the frontend is called
    - Create a free cluster and a database user.
    - In **Network Access**, allow `0.0.0.0/0`. Vercel Functions don't have fixed IP addresses.
    - Copy the connection string (Database → Connect → Drivers).
-2. **Clerk**: have the publishable and secret keys ready. Development keys work on `*.vercel.app` and
+2. **Clerk**: have the publishable and secret keys ready, plus the JWKS URL (Dashboard → API keys →
+   Show JWT public key → JWKS URL, e.g. `https://<name>.clerk.accounts.dev/.well-known/jwks.json`). Development keys work on `*.vercel.app` and
    show a small "Development mode" badge. A production Clerk instance requires your own domain.
+3. **Claude API**: an API key from the [Claude Console](https://console.anthropic.com).
 
 ## 1. Deploy the backend
 
@@ -35,6 +37,10 @@ Use the project names above. The CORS regex below assumes the frontend is called
    | `MONGODB_DB_NAME`   | `lsym`                                                        |
    | `CORS_ORIGINS`      | `["https://lsym-frontend.vercel.app"]`                        |
    | `CORS_ORIGIN_REGEX` | `https://lsym-frontend(-[a-z0-9-]+)?\.vercel\.app`            |
+   | `CLERK_JWKS_URL`    | Your Clerk JWKS URL                                           |
+   | `CLERK_ISSUER`      | Optional: `https://<name>.clerk.accounts.dev`                  |
+   | `CLERK_AUTHORIZED_PARTIES` | `["https://lsym-frontend.vercel.app"]` (preview URLs matching `CORS_ORIGIN_REGEX` are allowed too) |
+   | `ANTHROPIC_API_KEY` | `sk-ant-...`                                                  |
 
 4. Deploy, then open `https://<backend-domain>/health`. You should see
    `{"status":"ok","database":"ok"}`. If `database` says `unreachable`, check the Atlas network
@@ -53,8 +59,8 @@ Use the project names above. The CORS regex below assumes the frontend is called
    | `CLERK_SECRET_KEY`                                | `sk_...`                           |
    | `NEXT_PUBLIC_CLERK_SIGN_IN_URL`                   | `/sign-in`                         |
    | `NEXT_PUBLIC_CLERK_SIGN_UP_URL`                   | `/sign-up`                         |
-   | `NEXT_PUBLIC_CLERK_SIGN_IN_FALLBACK_REDIRECT_URL` | `/`                                |
-   | `NEXT_PUBLIC_CLERK_SIGN_UP_FALLBACK_REDIRECT_URL` | `/`                                |
+   | `NEXT_PUBLIC_CLERK_SIGN_IN_FALLBACK_REDIRECT_URL` | `/dashboard`                       |
+   | `NEXT_PUBLIC_CLERK_SIGN_UP_FALLBACK_REDIRECT_URL` | `/dashboard`                       |
 
 4. Deploy, then open `https://<frontend-domain>/status`. Both **API** and **MongoDB** should show ok.
 
@@ -80,4 +86,6 @@ that folder changed.
 
 - [ ] `https://<backend-domain>/health` returns `"database": "ok"`
 - [ ] `https://<frontend-domain>/status` shows API and MongoDB ok (this also confirms CORS)
-- [ ] Sign up works on `https://<frontend-domain>/sign-up`
+- [ ] Sign up works on `https://<frontend-domain>/sign-up` and lands on `/dashboard`
+- [ ] `https://<frontend-domain>/scan` reads a slip (a 503 "not configured" means `ANTHROPIC_API_KEY`
+      is missing; a 401 means `CLERK_JWKS_URL` or `CLERK_AUTHORIZED_PARTIES` is wrong)
