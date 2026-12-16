@@ -2,9 +2,12 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, status
 
-from app.core.auth import CurrentUserId
+from app.api.routes.usage import scan_limit
+from app.core.auth import CurrentUserDep
 from app.core.config import Settings, get_settings
+from app.core.timezone import current_month
 from app.db.expenses import ExpenseRepo
+from app.db.scan_usage import ScanUsageRepo
 from app.schemas.slip import SlipScanResult
 from app.services.categorization import choose_category
 from app.services.slip_extraction import (
@@ -23,8 +26,9 @@ router = APIRouter(prefix="/slips", tags=["slips"])
 
 @router.post("/scan", response_model=SlipScanResult)
 async def scan_slip(
-    user_id: CurrentUserId,
+    user: CurrentUserDep,
     repo: ExpenseRepo,
+    usage: ScanUsageRepo,
     settings: Annotated[Settings, Depends(get_settings)],
     extractor: Annotated[SlipExtractor, Depends(get_slip_extractor)],
     file: Annotated[UploadFile, File(description="Slip or receipt image (JPEG, PNG, WebP, GIF)")],
@@ -44,9 +48,19 @@ async def scan_slip(
             status.HTTP_415_UNSUPPORTED_MEDIA_TYPE, "Upload a JPEG, PNG, WebP or GIF image"
         )
 
+    # Count the scan before calling Claude, so the limit holds even for parallel uploads.
+    month = current_month()
+    if not await usage.try_reserve(user.id, month, scan_limit(user.plan, settings)):
+        raise HTTPException(
+            status.HTTP_402_PAYMENT_REQUIRED,
+            f"You have used all {settings.free_scan_limit} free scans this month. "
+            "Upgrade to Pro for unlimited scans.",
+        )
+
     try:
         extraction = await extractor.extract(image, media_type)
     except SlipExtractionError as exc:
+        await usage.release(user.id, month)  # a failed read doesn't count
         raise HTTPException(
             status.HTTP_502_BAD_GATEWAY, "Could not read the slip. Please try again."
         ) from exc
@@ -54,6 +68,7 @@ async def scan_slip(
         del image  # process in memory only
 
     if extraction.document_type == "other":
+        await usage.release(user.id, month)
         raise HTTPException(
             status.HTTP_422_UNPROCESSABLE_CONTENT,
             "This doesn't look like a bank slip or receipt",
@@ -62,7 +77,7 @@ async def scan_slip(
     merchant = strip_account_numbers(extraction.merchant)
     reference = clean_reference(extraction.reference)
     category, category_source = await choose_category(
-        repo, user_id, merchant, extraction.suggested_category
+        repo, user.id, merchant, extraction.suggested_category
     )
     return SlipScanResult(
         document_type=extraction.document_type,
@@ -73,5 +88,5 @@ async def scan_slip(
         reference=reference,
         category=category,
         category_source=category_source,
-        duplicate=bool(reference) and await repo.has_reference(user_id, reference or ""),
+        duplicate=bool(reference) and await repo.has_reference(user.id, reference or ""),
     )

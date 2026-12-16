@@ -1,6 +1,6 @@
 from functools import lru_cache
 
-from pydantic import SecretStr
+from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -40,6 +40,12 @@ class Settings(BaseSettings):
     anthropic_model: str = "claude-opus-5-5"
     # Vercel Functions accept request bodies up to 4.5 MB; the frontend shrinks photos first.
     slip_max_bytes: int = 4_000_000
+
+    # Billing (Clerk Billing). The slug of the paid plan, as set in the Clerk dashboard;
+    # it reaches us in the session token's `pla` claim.
+    pro_plan_slug: str = "pro"
+    # Slip scans per Bangkok calendar month on the free plan. Pro has no limit.
+    free_scan_limit: int = Field(default=30, ge=1)
 
 
 @lru_cache

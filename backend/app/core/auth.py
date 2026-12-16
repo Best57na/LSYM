@@ -1,6 +1,7 @@
 import re
+from dataclasses import dataclass
 from functools import lru_cache
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 
 import jwt
 from fastapi import Depends, HTTPException, status
@@ -66,15 +67,52 @@ def _matches_origin_regex(origin: str, settings: Settings) -> bool:
     return bool(settings.cors_origin_regex and re.fullmatch(settings.cors_origin_regex, origin))
 
 
-async def get_current_user_id(
+type Plan = Literal["free", "pro"]
+
+
+@dataclass(frozen=True)
+class CurrentUser:
+    id: str
+    plan: Plan
+
+
+def user_plans(claims: dict[str, Any]) -> set[str]:
+    """User-scoped plan slugs from Clerk Billing's `pla` claim, e.g. "u:pro" -> {"pro"}.
+
+    The claim is a comma-separated list of `scope:slug` items; `u` is the user scope,
+    `o` the organization scope and `uo`/`ou` both. Malformed items are ignored.
+    """
+    raw = claims.get("pla")
+    if not isinstance(raw, str):
+        return set()
+    plans: set[str] = set()
+    for item in raw.split(","):
+        scope, sep, slug = item.strip().partition(":")
+        if sep and slug and "u" in scope:
+            plans.add(slug)
+    return plans
+
+
+async def get_current_user(
     credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer_scheme)],
     settings: Annotated[Settings, Depends(get_settings)],
-) -> str:
-    """FastAPI dependency: the Clerk user id (`sub`) of the caller, or 401."""
+) -> CurrentUser:
+    """FastAPI dependency: the caller's Clerk user id (`sub`) and billing plan, or 401.
+
+    The plan comes from the verified token, so it can't drift from Clerk Billing. A new
+    subscription shows up once the frontend fetches a fresh session token.
+    """
     if credentials is None:
         raise UNAUTHORIZED
     claims = await verify_clerk_token(credentials.credentials, settings)
-    return str(claims["sub"])
+    plan: Plan = "pro" if settings.pro_plan_slug in user_plans(claims) else "free"
+    return CurrentUser(id=str(claims["sub"]), plan=plan)
 
 
+async def get_current_user_id(user: Annotated[CurrentUser, Depends(get_current_user)]) -> str:
+    """FastAPI dependency: the Clerk user id (`sub`) of the caller, or 401."""
+    return user.id
+
+
+CurrentUserDep = Annotated[CurrentUser, Depends(get_current_user)]
 CurrentUserId = Annotated[str, Depends(get_current_user_id)]

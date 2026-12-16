@@ -1,27 +1,14 @@
 from typing import Any
 
-import pytest
 from fastapi.testclient import TestClient
 
 from app.core.config import Settings, get_settings
 from app.main import app
 from app.schemas.slip import SlipExtraction
-from app.services.slip_extraction import SlipExtractionError, get_slip_extractor
+from app.services.slip_extraction import SlipExtractionError
 from tests.fakes import FakeExpenseRepository
 
 JPEG = b"\xff\xd8\xff\xe0" + b"\x00" * 100
-
-
-class FakeExtractor:
-    def __init__(self, result: SlipExtraction | Exception) -> None:
-        self.result = result
-        self.calls = 0
-
-    async def extract(self, image: bytes, media_type: str) -> SlipExtraction:
-        self.calls += 1
-        if isinstance(self.result, Exception):
-            raise self.result
-        return self.result
 
 
 def extraction(**overrides: Any) -> SlipExtraction:
@@ -36,16 +23,6 @@ def extraction(**overrides: Any) -> SlipExtraction:
     }
     data.update(overrides)
     return SlipExtraction.model_validate(data)
-
-
-@pytest.fixture
-def use_extractor(authed_client: TestClient):
-    def install(result: SlipExtraction | Exception) -> FakeExtractor:
-        fake = FakeExtractor(result)
-        app.dependency_overrides[get_slip_extractor] = lambda: fake
-        return fake
-
-    return install
 
 
 def scan(client: TestClient, data: bytes = JPEG, name: str = "slip.jpg"):
