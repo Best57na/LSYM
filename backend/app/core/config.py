@@ -34,6 +34,13 @@ class Settings(BaseSettings):
     # Origins allowed in the token's `azp` claim. CORS_ORIGIN_REGEX matches are allowed too.
     clerk_authorized_parties: list[str] = ["http://localhost:3000"]
 
+    # Claude API, used to read slips. The model is configurable so it can be changed
+    # without a code release.
+    anthropic_api_key: SecretStr | None = None
+    anthropic_model: str = "claude-opus-5-5"
+    # Vercel Functions accept request bodies up to 4.5 MB; the frontend shrinks photos first.
+    slip_max_bytes: int = 4_000_000
+
 
 @lru_cache
 def get_settings() -> Settings:
