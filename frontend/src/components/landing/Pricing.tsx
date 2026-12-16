@@ -20,7 +20,7 @@ const plans: Plan[] = [
   {
     name: "Free",
     icon: Sprout,
-    price: "฿0",
+    price: "$0",
     period: "/ month",
     description: "For trying it out on your own spending.",
     features: ["30 slip scans per month", "Unlimited manual expenses", "Monthly summary"],
@@ -29,7 +29,7 @@ const plans: Plan[] = [
   {
     name: "Pro",
     icon: Rocket,
-    price: "฿79",
+    price: "$2.50",
     period: "/ month",
     description: "For people who pay everything by PromptPay.",
     features: [
