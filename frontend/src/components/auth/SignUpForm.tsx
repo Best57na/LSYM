@@ -58,6 +58,10 @@ function DetailsStep() {
     setClientErrors(validation);
     if (Object.keys(validation).length > 0) return;
 
+    // A leftover attempt (e.g. an abandoned Google sign-up) may no longer exist on
+    // Clerk's side; updating it fails with "No sign up attempt was found". Start fresh.
+    if (signUp.id) await signUp.reset();
+
     const { error } = await signUp.password({
       emailAddress: values.email,
       password: values.password,
