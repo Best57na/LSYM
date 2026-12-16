@@ -4,7 +4,7 @@ import { Show, UserButton } from "@clerk/nextjs";
 
 import { ButtonLink } from "@/components/ui/ButtonLink";
 
-/** Log in / Sign up when signed out, the Clerk user menu when signed in. */
+/** Log in / Sign up when signed out; a Dashboard link and the user menu when signed in. */
 export function NavAuthButtons() {
   return (
     <Show
@@ -21,7 +21,10 @@ export function NavAuthButtons() {
         </div>
       }
     >
-      <UserButton />
+      <div className="flex items-center gap-3">
+        <ButtonLink href="/dashboard">Dashboard</ButtonLink>
+        <UserButton />
+      </div>
     </Show>
   );
 }
