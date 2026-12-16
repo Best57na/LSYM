@@ -79,7 +79,12 @@ uv run pyright             # type check
 cd frontend
 npm run lint
 npx tsc --noEmit
+npm run build              # catches prerender errors that `npm run dev` doesn't show
 ```
+
+## Deploy
+
+Both apps deploy to Vercel as two projects from this repo. See [docs/deployment.md](docs/deployment.md).
 
 ## Privacy
 

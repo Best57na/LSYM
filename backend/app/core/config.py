@@ -22,6 +22,9 @@ class Settings(BaseSettings):
 
     # Parsed from a JSON array in the env var, e.g. CORS_ORIGINS=["http://localhost:3000"]
     cors_origins: list[str] = ["http://localhost:3000"]
+    # Optional regex for origins that change per deploy, such as Vercel preview URLs:
+    # CORS_ORIGIN_REGEX=https://lsym-frontend(-[a-z0-9-]+)?\.vercel\.app
+    cors_origin_regex: str | None = None
 
 
 @lru_cache
