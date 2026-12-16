@@ -4,24 +4,32 @@ LSYM deploys as **two Vercel projects from the same GitHub repo**:
 
 | Vercel project  | Root Directory | Framework preset | Serves                           |
 | --------------- | -------------- | ---------------- | -------------------------------- |
-| `lsym-frontend` | `frontend`     | Next.js          | The web app                      |
+| `lsym`          | `frontend`     | Next.js          | The web app (`lsym.vercel.app`)  |
 | `lsym-backend`  | `backend`      | FastAPI          | The API (one Vercel Function)    |
 
 Vercel detects both automatically. The backend runs `app` from `backend/app/main.py` on Python 3.13
 (from `.python-version`), with dependencies installed from `pyproject.toml` + `uv.lock`.
 `backend/vercel.json` gives the function 60 seconds and keeps `tests/` out of the bundle.
 
-Use the project names above. The CORS regex below assumes the frontend is called `lsym-frontend`.
+Live: frontend https://lsym.vercel.app, backend https://lsym-backend.vercel.app (Vercel team
+`best-fsd-11`). The CORS values below use these domains; change them if yours differ.
 
 ## Before you start
 
 1. **MongoDB Atlas**
    - Create a free cluster and a database user.
-   - In **Network Access**, allow `0.0.0.0/0`. Vercel Functions don't have fixed IP addresses.
-   - Copy the connection string (Database → Connect → Drivers).
+   - In **Database & Network Access → IP Access List**, allow `0.0.0.0/0`. Vercel Functions don't
+     have fixed IP addresses.
+   - In **Database & Network Access → Database Users**, add a user just for LSYM (e.g. `lsym`) with
+     the built-in role **Read and write to any database**. Don't use an `atlasAdmin` user.
+   - Copy the connection string (Cluster → **Connect → Drivers**, with **Legacy URI String** off)
+     and put the user's name and password in it: `mongodb+srv://lsym:<password>@cluster0.<id>.mongodb.net/?...`
 2. **Clerk**: have the publishable and secret keys ready, plus the JWKS URL (Dashboard → API keys →
    Show JWT public key → JWKS URL, e.g. `https://<name>.clerk.accounts.dev/.well-known/jwks.json`). Development keys work on `*.vercel.app` and
    show a small "Development mode" badge. A production Clerk instance requires your own domain.
+   For the Pro plan, enable **Billing** for users on the same instance (`clerk enable billing --for
+   users`) and create a plan with slug `pro` in Dashboard → Billing → Plans. On a development
+   instance, checkout only accepts test cards such as `4242 4242 4242 4242`.
 3. **Claude API**: an API key from the [Claude Console](https://console.anthropic.com).
 
 ## 1. Deploy the backend
@@ -35,11 +43,11 @@ Use the project names above. The CORS regex below assumes the frontend is called
    | `APP_ENV`           | `production`                                                  |
    | `MONGODB_URI`       | Your Atlas connection string                                  |
    | `MONGODB_DB_NAME`   | `lsym`                                                        |
-   | `CORS_ORIGINS`      | `["https://lsym-frontend.vercel.app"]`                        |
-   | `CORS_ORIGIN_REGEX` | `https://lsym-frontend(-[a-z0-9-]+)?\.vercel\.app`            |
+   | `CORS_ORIGINS`      | `["https://lsym.vercel.app"]`                                 |
+   | `CORS_ORIGIN_REGEX` | `https://lsym-[a-z0-9-]+-best-fsd-11\.vercel\.app`            |
    | `CLERK_JWKS_URL`    | Your Clerk JWKS URL                                           |
    | `CLERK_ISSUER`      | Optional: `https://<name>.clerk.accounts.dev`                  |
-   | `CLERK_AUTHORIZED_PARTIES` | `["https://lsym-frontend.vercel.app"]` (preview URLs matching `CORS_ORIGIN_REGEX` are allowed too) |
+   | `CLERK_AUTHORIZED_PARTIES` | `["https://lsym.vercel.app"]` (preview URLs matching `CORS_ORIGIN_REGEX` are allowed too) |
    | `ANTHROPIC_API_KEY` | `sk-ant-...`                                                  |
    | `PRO_PLAN_SLUG`     | Optional: slug of the paid plan in Clerk Billing (default `pro`) |
    | `FREE_SCAN_LIMIT`   | Optional: free slip scans per month (default `30`)            |
@@ -51,7 +59,7 @@ Use the project names above. The CORS regex below assumes the frontend is called
 ## 2. Deploy the frontend
 
 1. **Add New → Project** → import the same repo again.
-2. Name it `lsym-frontend` and set **Root Directory** to `frontend`.
+2. Name it `lsym` and set **Root Directory** to `frontend`.
 3. Add these environment variables:
 
    | Name                                              | Value                              |
@@ -69,8 +77,14 @@ Use the project names above. The CORS regex below assumes the frontend is called
 `NEXT_PUBLIC_*` values are built into the JavaScript bundle. After you change one, redeploy the
 frontend so the change takes effect.
 
-If your frontend domain isn't `lsym-frontend.vercel.app`, update `CORS_ORIGINS` and
-`CORS_ORIGIN_REGEX` on the backend and redeploy it.
+If your frontend domain isn't `lsym.vercel.app`, update `CORS_ORIGINS`,
+`CLERK_AUTHORIZED_PARTIES` and `CORS_ORIGIN_REGEX` on the backend, then redeploy it (env changes
+only apply to new deployments). In the Vercel dashboard, environment variables are under
+**Settings → Environments → Production**; redeploy from **Deployments → ⋯ → Redeploy**.
+
+Why the regex ends in the team slug: preview URLs look like `lsym-<hash>-best-fsd-11.vercel.app` or
+`lsym-git-<branch>-best-fsd-11.vercel.app`. Anchoring on `-best-fsd-11` allows your own previews
+but not someone else's project that happens to start with `lsym-`.
 
 ## 3. Only rebuild the project that changed
 
